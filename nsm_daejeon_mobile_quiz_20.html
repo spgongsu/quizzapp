@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>국립중앙과학관 전시 퀴즈 20</title>
+  <style>
+    :root{
+      --bg:#eef2f7;
+      --card:#ffffff;
+      --ink:#172033;
+      --muted:#68758a;
+      --line:#dce3ef;
+      --primary:#2563eb;
+      --primary-dark:#1e40af;
+      --good:#15803d;
+      --bad:#b91c1c;
+      --warn:#f59e0b;
+      --soft:#f8fafc;
+      --shadow:0 16px 44px rgba(15,23,42,.12);
+      --radius:22px;
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:"Malgun Gothic","Apple SD Gothic Neo",Arial,sans-serif;}
+    body{min-height:100svh;}
+    button,input,select{font-family:inherit}
+    .app{width:min(720px,100%);margin:0 auto;min-height:100svh;padding:14px 14px 100px;}
+    .topbar{position:sticky;top:0;z-index:20;margin:-14px -14px 14px;padding:12px 14px 10px;background:rgba(238,242,247,.94);backdrop-filter:blur(12px);border-bottom:1px solid rgba(220,227,239,.75)}
+    .brand{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+    .brand h1{margin:0;font-size:18px;line-height:1.25;letter-spacing:-.04em;font-weight:900;color:#101827}
+    .badge{flex:0 0 auto;border:1px solid #cbd5e1;background:#fff;border-radius:999px;padding:7px 10px;font-size:12px;font-weight:800;color:#334155}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+    .stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 8px;text-align:center;box-shadow:0 6px 18px rgba(15,23,42,.04)}
+    .stat strong{display:block;font-size:18px;line-height:1;font-weight:900;color:var(--primary)}
+    .stat span{display:block;margin-top:4px;font-size:11px;color:var(--muted);font-weight:700}
+    .progress{height:10px;background:#dce3ef;border-radius:999px;overflow:hidden}
+    .progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2563eb,#06b6d4);border-radius:999px;transition:width .25s ease}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin-bottom:14px}
+    .intro{padding:22px 20px}
+    .intro .kicker{display:inline-block;background:#e0ecff;color:#1e40af;border-radius:999px;padding:6px 10px;font-weight:900;font-size:12px;margin-bottom:12px}
+    .intro h2{margin:0 0 10px;font-size:25px;line-height:1.25;letter-spacing:-.05em}
+    .intro p{margin:8px 0;color:#44546a;line-height:1.6;font-size:15px}
+    .intro ul{margin:12px 0 0;padding-left:18px;color:#44546a;font-size:14px;line-height:1.65}
+    .qhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
+    .qno{background:#0f172a;color:#fff;border-radius:14px;padding:8px 11px;font-size:13px;font-weight:900;white-space:nowrap}
+    .qtype{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;border-radius:999px;padding:7px 10px;font-size:12px;font-weight:900;white-space:nowrap}
+    .area{font-size:13px;font-weight:900;color:#64748b;margin-bottom:8px}
+    .question{font-size:20px;line-height:1.45;letter-spacing:-.04em;font-weight:900;margin:0 0 14px}
+    .subtext{font-size:13px;color:#64748b;line-height:1.55;margin:-4px 0 12px}
+    .options{display:grid;gap:10px;margin-top:12px}
+    .option{width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:18px;padding:15px 14px;font-size:16px;font-weight:800;line-height:1.35;color:#1f2937;transition:.18s ease;display:flex;gap:10px;align-items:center}
+    .option .mark{flex:0 0 28px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#f1f5f9;color:#334155;font-weight:900;font-size:13px}
+    .option.selected{border-color:var(--primary);background:#eff6ff;color:#1e3a8a}
+    .option.selected .mark{background:var(--primary);color:#fff}
+    .oxgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+    .oxbtn{min-height:112px;border:2px solid var(--line);border-radius:22px;background:#fff;font-size:42px;font-weight:1000;color:#334155;box-shadow:0 10px 24px rgba(15,23,42,.05)}
+    .oxbtn span{display:block;font-size:14px;margin-top:6px;color:#64748b;font-weight:900}
+    .oxbtn.selected{border-color:var(--primary);background:#eff6ff;color:#1d4ed8}
+    .photoCard{background:linear-gradient(135deg,#f8fafc,#e2e8f0);border:1px solid #cbd5e1;border-radius:22px;padding:14px;margin:12px 0 14px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.6)}
+    .photoTop{display:flex;align-items:center;justify-content:space-between;color:#64748b;font-size:12px;font-weight:900;margin-bottom:8px}
+    .photoFrame{height:210px;border-radius:18px;background:#fff;border:1px solid #dbe4ef;display:grid;place-items:center;overflow:hidden;position:relative}
+    .photoFrame svg{width:100%;height:100%;display:block}
+    .answerInput{width:100%;border:2px solid var(--line);border-radius:18px;padding:15px 14px;font-size:17px;font-weight:800;outline:none;background:#fff;color:#111827}
+    .answerInput:focus{border-color:var(--primary);box-shadow:0 0 0 4px rgba(37,99,235,.12)}
+    .matchWrap{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:14px;padding:8px 0}
+    .matchCol{display:grid;gap:10px;position:relative;z-index:2}
+    .matchBtn{min-height:58px;border:2px solid var(--line);border-radius:16px;background:#fff;padding:11px 10px;font-size:14px;font-weight:900;line-height:1.3;color:#1f2937;text-align:center}
+    .matchBtn.left{background:#f8fafc}
+    .matchBtn.right{background:#fff}
+    .matchBtn.active{border-color:var(--warn);background:#fff7ed;color:#9a3412}
+    .matchBtn.connected{border-color:#93c5fd;background:#eff6ff;color:#1e40af}
+    .matchSvg{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:visible}
+    .miniNote{font-size:12px;color:#64748b;line-height:1.5;margin-top:10px}
+    .feedback{display:none;margin-top:14px;border-radius:18px;padding:13px 14px;font-size:15px;font-weight:900;line-height:1.45}
+    .feedback.good{display:block;background:#ecfdf5;border:1px solid #bbf7d0;color:var(--good)}
+    .feedback.bad{display:block;background:#fef2f2;border:1px solid #fecaca;color:var(--bad)}
+    .nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));}
+    .navInner{width:min(720px,100%);margin:0 auto;display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:8px}
+    .btn{border:0;border-radius:16px;padding:14px 10px;font-size:15px;font-weight:900;background:#e2e8f0;color:#1e293b;box-shadow:0 6px 14px rgba(15,23,42,.08)}
+    .btn.primary{background:var(--primary);color:#fff}
+    .btn.danger{background:#fff1f2;color:#be123c;border:1px solid #fecdd3;box-shadow:none}
+    .btn:disabled{opacity:.45;filter:grayscale(.2)}
+    .resultHero{text-align:center;padding:24px 16px}
+    .scoreCircle{width:132px;height:132px;border-radius:50%;display:grid;place-items:center;margin:0 auto 16px;background:conic-gradient(var(--primary) calc(var(--pct)*1%),#e2e8f0 0);position:relative}
+    .scoreCircle::after{content:"";position:absolute;inset:10px;border-radius:50%;background:#fff}
+    .scoreCircle strong{position:relative;z-index:1;font-size:30px;font-weight:1000;color:#0f172a}
+    .resultHero h2{font-size:26px;margin:0 0 6px;letter-spacing:-.05em}
+    .resultHero p{margin:0;color:#64748b;font-weight:800}
+    .review{display:grid;gap:10px;margin-top:10px}
+    .reviewItem{border:1px solid var(--line);border-radius:16px;padding:12px;background:#fff}
+    .reviewItem b{display:block;font-size:14px;line-height:1.45;margin-bottom:8px}
+    .reviewItem .ok{color:var(--good);font-weight:900}.reviewItem .no{color:var(--bad);font-weight:900}
+    .source{font-size:12px;color:#64748b;line-height:1.55;margin:12px 0 0}
+    .source a{color:#2563eb;text-decoration:none;font-weight:800}
+    @media (max-width:380px){.question{font-size:18px}.oxbtn{min-height:92px;font-size:34px}.photoFrame{height:180px}.navInner{grid-template-columns:.9fr .9fr 1.1fr}.btn{font-size:14px;padding:13px 8px}.stats{gap:6px}.stat strong{font-size:16px}.stat span{font-size:10px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand">
+      <h1>국립중앙과학관<br>전시 탐구 퀴즈</h1>
+      <div class="badge">20문항 · 100점</div>
+    </div>
+    <div class="stats" aria-label="학습 현황">
+      <div class="stat"><strong id="statNow">0/20</strong><span>현재 문항</span></div>
+      <div class="stat"><strong id="statCorrect">0개</strong><span>정답 개수</span></div>
+      <div class="stat"><strong id="statScore">0점</strong><span>누적점수</span></div>
+    </div>
+    <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+  </div>
+
+  <main id="screen"></main>
+</div>
+
+<nav class="nav">
+  <div class="navInner">
+    <button class="btn" id="prevBtn" type="button">이전문제</button>
+    <button class="btn danger" id="resetBtn" type="button">다시풀기</button>
+    <button class="btn primary" id="mainBtn" type="button">시작하기</button>
+  </div>
+</nav>
+
+<script>
+const PHOTO = {
+  egg:`<svg viewBox="0 0 420 240" role="img" aria-label="둥지 안에 놓인 공룡알 화석 그림">
+    <defs><linearGradient id="g1" x1="0" x2="1"><stop stop-color="#fde68a"/><stop offset="1" stop-color="#fed7aa"/></linearGradient></defs>
+    <rect width="420" height="240" fill="#eff6ff"/><circle cx="340" cy="40" r="38" fill="#fde68a" opacity=".75"/>
+    <path d="M0 178 C80 135 132 190 210 154 C282 124 338 148 420 118 L420 240 L0 240Z" fill="#c4a484"/>
+    <ellipse cx="210" cy="170" rx="140" ry="38" fill="#8b5e34" opacity=".35"/>
+    <ellipse cx="152" cy="143" rx="38" ry="56" fill="url(#g1)" stroke="#92400e" stroke-width="4" transform="rotate(-11 152 143)"/>
+    <ellipse cx="218" cy="135" rx="38" ry="60" fill="#fef3c7" stroke="#92400e" stroke-width="4"/>
+    <ellipse cx="286" cy="151" rx="36" ry="54" fill="#fde68a" stroke="#92400e" stroke-width="4" transform="rotate(14 286 151)"/>
+    <path d="M128 123 q24 -18 48 0" fill="none" stroke="#92400e" stroke-width="2" opacity=".5"/><path d="M199 112 q25 -18 43 2" fill="none" stroke="#92400e" stroke-width="2" opacity=".5"/>
+    <text x="22" y="220" font-size="15" font-weight="800" fill="#334155">전시 사진형 카드</text>
+  </svg>`,
+  healing:`<svg viewBox="0 0 420 240" role="img" aria-label="미래 건강관리 캡슐 그림">
+    <rect width="420" height="240" fill="#e0f2fe"/><path d="M0 190 L420 150 L420 240 L0 240Z" fill="#bae6fd"/>
+    <rect x="82" y="78" width="256" height="94" rx="47" fill="#ffffff" stroke="#0ea5e9" stroke-width="5"/>
+    <rect x="110" y="95" width="200" height="60" rx="30" fill="#dbeafe" stroke="#38bdf8" stroke-width="3"/>
+    <circle cx="155" cy="124" r="19" fill="#60a5fa"/><path d="M188 126 h70" stroke="#0f172a" stroke-width="8" stroke-linecap="round"/>
+    <path d="M260 126 h26" stroke="#0f172a" stroke-width="8" stroke-linecap="round" opacity=".35"/>
+    <path d="M70 60 h42 M88 42 v42 M330 58 h38 M349 39 v38" stroke="#2563eb" stroke-width="6" stroke-linecap="round" opacity=".55"/>
+    <path d="M174 40 C195 18 234 22 246 51" fill="none" stroke="#2563eb" stroke-width="4" stroke-dasharray="8 8"/>
+    <text x="22" y="220" font-size="15" font-weight="800" fill="#334155">전시 사진형 카드</text>
+  </svg>`,
+  jagyeokru:`<svg viewBox="0 0 420 240" role="img" aria-label="조선시대 자동 물시계 그림">
+    <rect width="420" height="240" fill="#f8fafc"/><path d="M0 196 C100 170 160 200 252 174 C330 152 370 158 420 144 L420 240 L0 240Z" fill="#e2e8f0"/>
+    <rect x="93" y="146" width="238" height="22" rx="8" fill="#7c2d12"/><rect x="114" y="167" width="24" height="40" fill="#7c2d12"/><rect x="281" y="167" width="24" height="40" fill="#7c2d12"/>
+    <rect x="128" y="50" width="164" height="26" rx="8" fill="#92400e"/><rect x="140" y="78" width="140" height="68" rx="12" fill="#fef3c7" stroke="#92400e" stroke-width="5"/>
+    <circle cx="174" cy="112" r="18" fill="#93c5fd" stroke="#1d4ed8" stroke-width="4"/><circle cx="246" cy="112" r="18" fill="#93c5fd" stroke="#1d4ed8" stroke-width="4"/>
+    <path d="M174 92 v-26 M246 92 v-26" stroke="#92400e" stroke-width="5"/><path d="M110 88 C82 94 72 128 92 150" fill="none" stroke="#475569" stroke-width="5"/><path d="M310 88 C338 94 348 128 328 150" fill="none" stroke="#475569" stroke-width="5"/>
+    <circle cx="82" cy="152" r="13" fill="#64748b"/><circle cx="338" cy="152" r="13" fill="#64748b"/>
+    <text x="22" y="220" font-size="15" font-weight="800" fill="#334155">전시 사진형 카드</text>
+  </svg>`,
+  light:`<svg viewBox="0 0 420 240" role="img" aria-label="프리즘을 통과한 빛의 분산 그림">
+    <rect width="420" height="240" fill="#0f172a"/><polygon points="190,58 260,182 120,182" fill="#f8fafc" opacity=".22" stroke="#e0f2fe" stroke-width="4"/>
+    <path d="M0 114 L152 126" stroke="#f8fafc" stroke-width="7" stroke-linecap="round"/>
+    <path d="M226 122 L420 48" stroke="#ef4444" stroke-width="7" stroke-linecap="round"/>
+    <path d="M228 130 L420 84" stroke="#f59e0b" stroke-width="7" stroke-linecap="round"/>
+    <path d="M230 138 L420 122" stroke="#22c55e" stroke-width="7" stroke-linecap="round"/>
+    <path d="M230 146 L420 160" stroke="#38bdf8" stroke-width="7" stroke-linecap="round"/>
+    <path d="M228 154 L420 200" stroke="#8b5cf6" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="152" cy="126" r="6" fill="#fff"/><text x="22" y="220" font-size="15" font-weight="800" fill="#e2e8f0">전시 사진형 카드</text>
+  </svg>`,
+  hover:`<svg viewBox="0 0 420 240" role="img" aria-label="공기부양으로 떠 있는 호버크래프트 그림">
+    <rect width="420" height="240" fill="#ecfeff"/><path d="M0 181 C86 155 170 180 238 158 C310 134 358 146 420 128 L420 240 L0 240Z" fill="#bae6fd"/>
+    <ellipse cx="215" cy="150" rx="128" ry="28" fill="#0e7490" opacity=".28"/>
+    <path d="M110 92 Q210 50 310 92 L342 134 Q208 172 78 134Z" fill="#ffffff" stroke="#0891b2" stroke-width="5"/>
+    <rect x="165" y="82" width="92" height="38" rx="12" fill="#cffafe" stroke="#06b6d4" stroke-width="3"/>
+    <path d="M108 150 C130 177 174 185 210 180 C253 186 307 174 332 148" fill="none" stroke="#06b6d4" stroke-width="5" stroke-linecap="round" stroke-dasharray="10 10"/>
+    <path d="M166 183 q8 18 20 0 M216 185 q8 18 20 0 M266 181 q8 18 20 0" fill="none" stroke="#0e7490" stroke-width="4" stroke-linecap="round"/>
+    <text x="22" y="220" font-size="15" font-weight="800" fill="#334155">전시 사진형 카드</text>
+  </svg>`
+};
+
+const questions = [
+  {type:'ox', area:'과학기술관 · 생활과학체험관', q:'생활과학체험관은 집·가정, 이웃·동네, 도로·교통 등 생활 속 궁금증에 담긴 과학 원리를 체험하는 공간이다.', answer:true},
+  {type:'choice', area:'과학기술관 · 생활과학체험관', q:'“어떤 냄비에서 물이 더 빨리 끓을까요?” 전시에서 주로 비교하는 과학 원리는 무엇입니까?', options:['빛의 굴절과 분산','금속 재료의 열전도율 차이','소리의 진동수 차이','공기의 압력 차이'], answer:1},
+  {type:'choice', area:'과학기술관 · 생활과학체험관', q:'텀블러가 온도를 오래 유지하는 구조를 이해할 때 관련이 깊은 열의 이동 방식은 무엇입니까?', options:['전도·대류·복사','증발·응결·승화','산화·환원·중화','반사·굴절·간섭'], answer:0},
+  {type:'ox', area:'과학기술관 · 생활과학체험관', q:'미세먼지 측정 전시는 레이저 빛이 먼지에 부딪혀 흩어지는 빛의 산란 원리와 관련이 있다.', answer:true},
+  {type:'photo', area:'자연사관', q:'사진형 카드를 보고 전시물의 이름을 쓰세요.', photo:'egg', answers:['공룡알화석','공룡알','공룡 알','공룡알 화석'], display:'공룡알 화석'},
+  {type:'choice', area:'자연사관', q:'스트로마톨라이트를 만든 주요 생물과 그 생물이 지구 환경에 끼친 영향으로 알맞은 것은 무엇입니까?', options:['삼엽충이 이산화탄소를 방출했다','남세균이 광합성을 하며 산소를 방출했다','매머드가 빙하기를 끝냈다','공룡이 바다에 산소를 만들었다'], answer:1},
+  {type:'short', area:'자연사관', q:'데본기의 대표적인 갑주어로, 머리 부분이 딱딱한 껍질로 둘러싸인 물고기의 이름을 쓰세요.', answers:['둔클레오스테우스','던클레오스테우스','dunkleosteus'], display:'둔클레오스테우스'},
+  {type:'match', area:'자연사관', q:'자연사관 전시물과 설명을 알맞게 선으로 연결하세요.', left:['스트로마톨라이트','에디아카라 화석군','매머드','공룡알 화석'], right:['빙하기에 살았던 털 많은 코끼리의 친척','남세균 활동으로 만들어진 층상 암석','약 6억 년 전 다세포 생물 화석','공룡이 육지에 알을 낳았음을 보여 주는 흔적'], pairs:{0:1,1:2,2:0,3:3}},
+  {type:'choice', area:'미래기술관 · 산업혁명', q:'1차 산업혁명을 이끈 핵심 변화로 가장 알맞은 것은 무엇입니까?', options:['증기기관과 기계화','인공지능과 빅데이터','위성통신과 인터넷','생명공학과 유전자 편집'], answer:0},
+  {type:'choice', area:'미래기술관 · 산업혁명', q:'2차 산업혁명은 어떤 기술과 생산 방식의 발달과 가장 관련이 깊습니까?', options:['사냥 도구와 불 사용','전기에너지와 컨베이어 벨트','바퀴와 자연철학','남세균과 광합성'], answer:1},
+  {type:'ox', area:'미래기술관 · 산업혁명', q:'4차 산업혁명은 사물인터넷, 인공지능, 빅데이터, 로봇 등 여러 기술의 융합과 관련이 있다.', answer:true},
+  {type:'choice', area:'미래기술관 · 퓨처라이프', q:'미래기술관 2층 퓨처라이프 공간은 스마트 시티 인공지능 컨트롤 센터를 중심으로 여러 생활 공간을 보여준다. 다음 중 이 구성에 포함되는 것은 무엇입니까?', options:['스마트홈·스마트 모빌리티·바이오메디컬 센터','선사시대 동굴·공룡 둥지·암모나이트 바다','가내수공업장·봉건 영주관·성곽 도시','해시계 광장·도자기 가마·금속활자 공방'], answer:0},
+  {type:'photo', area:'미래기술관 · 퓨처라이프', q:'사진형 카드를 보고, 생체 정보를 분석해 맞춤형 서비스를 제공하는 전시물 이름을 쓰세요.', photo:'healing', answers:['힐링캡슐','힐링 캡슐'], display:'힐링캡슐'},
+  {type:'choice', area:'인류관', q:'인류가 두 발로 걷게 되었음을 보여 주는 증거로 적절하지 않은 것은 무엇입니까?', options:['대후두공의 위치','무릎 관절의 각도','골반뼈의 형태','금속활자의 모양'], answer:3},
+  {type:'ox', area:'인류관', q:'불의 사용은 인류가 빛과 온기를 얻고, 음식을 익혀 먹으며, 더 추운 지역으로 서식지를 넓히는 데 도움을 주었다.', answer:true},
+  {type:'photo', area:'한국과학기술사관', q:'사진형 카드를 보고, 장영실이 완성한 조선의 자동 물시계 이름을 쓰세요.', photo:'jagyeokru', answers:['자격루'], display:'자격루'},
+  {type:'choice', area:'한국과학기술사관', q:'『직지』에 대한 설명으로 알맞은 것은 무엇입니까?', options:['김정호가 만든 대축척 지도이다','1377년 청주 흥덕사에서 간행된 세계에서 가장 오래된 금속활자 인쇄물이다','1452년 개발된 이동식 발사 무기이다','조선 수군의 돌격선이다'], answer:1},
+  {type:'match', area:'한국과학기술사관', q:'한국과학기술사관 전시물과 설명을 알맞게 선으로 연결하세요.', left:['자격루','대동여지도','화차','거북선'], right:['김정호가 만든 분첩절첩식 지도','조선의 새로운 국가표준시계로 사용된 자동 물시계','임진왜란 당시 조선 수군의 돌격선','1452년에 개발된 이동식 발사 무기'], pairs:{0:1,1:0,2:3,3:2}},
+  {type:'photo', area:'과학기술관 · 물리코너', q:'사진형 카드를 보고, 공기부양으로 마찰을 줄여 움직이는 전시물 이름을 쓰세요.', photo:'hover', answers:['호버크래프트','호버 크래프트'], display:'호버크래프트'},
+  {type:'photo', area:'과학기술관 · 물리코너', q:'사진형 카드를 보고, 프리즘 큐브를 통과한 빛의 굴절·분산을 체험하는 전시물 이름을 쓰세요.', photo:'light', answers:['빛의파도','빛의 파도'], display:'빛의 파도'}
+];
+
+let current = -1;
+let answers = Array(questions.length).fill(null);
+let checked = Array(questions.length).fill(false);
+let correct = Array(questions.length).fill(false);
+let activeLeft = null;
+
+const screen = document.getElementById('screen');
+const statNow = document.getElementById('statNow');
+const statCorrect = document.getElementById('statCorrect');
+const statScore = document.getElementById('statScore');
+const progressBar = document.getElementById('progressBar');
+const prevBtn = document.getElementById('prevBtn');
+const resetBtn = document.getElementById('resetBtn');
+const mainBtn = document.getElementById('mainBtn');
+
+function norm(s){return String(s||'').trim().toLowerCase().replace(/[\s\-·ㆍ.,()\[\]{}]/g,'');}
+function labelType(t){return {ox:'OX',choice:'선택형',short:'주관식',photo:'사진형 주관식',match:'선잇기'}[t]||t;}
+function compute(){
+  const c = correct.filter(Boolean).length;
+  return {correct:c, score:c*5, solved:checked.filter(Boolean).length};
+}
+function updateStats(){
+  const r = compute();
+  statNow.textContent = current < 0 ? `0/${questions.length}` : current >= questions.length ? `${questions.length}/${questions.length}` : `${current+1}/${questions.length}`;
+  statCorrect.textContent = `${r.correct}개`;
+  statScore.textContent = `${r.score}점`;
+  const pct = current < 0 ? 0 : current >= questions.length ? 100 : Math.round(((current+1)/questions.length)*100);
+  progressBar.style.width = pct + '%';
+  prevBtn.disabled = current <= 0 || current >= questions.length;
+  resetBtn.disabled = false;
+  mainBtn.textContent = current < 0 ? '시작하기' : current >= questions.length ? '처음으로' : (checked[current] ? (current === questions.length-1 ? '결과보기' : '다음문제') : '채점하기');
+}
+function start(){ current = 0; renderQuestion(); }
+function reset(){
+  current = -1; answers = Array(questions.length).fill(null); checked = Array(questions.length).fill(false); correct = Array(questions.length).fill(false); activeLeft=null; renderIntro();
+}
+function renderIntro(){
+  screen.innerHTML = `<section class="card intro">
+    <span class="kicker">대전 국립중앙과학관 현장체험 후 활동</span>
+    <h2>전시를 떠올리며<br>20문항 퀴즈에 도전하세요.</h2>
+    <p>국립중앙과학관의 과학기술관, 미래기술관, 자연사관, 인류관, 한국과학기술사관 전시 내용을 바탕으로 구성한 모바일 퀴즈입니다.</p>
+    <ul>
+      <li>총 20문항, 문항당 5점, 총점 100점입니다.</li>
+      <li>OX, 선택형, 선잇기, 사진형 주관식이 섞여 있습니다.</li>
+      <li>힌트는 제공하지 않으며, 정답 개수와 누적점수가 표시됩니다.</li>
+    </ul>
+    <p class="source">자료 기준: 국립중앙과학관 공식 전시 안내 페이지</p>
+  </section>`;
+  updateStats();
+}
+function renderQuestion(){
+  activeLeft = null;
+  const q = questions[current];
+  screen.innerHTML = `<section class="card">
+    <div class="qhead"><div class="qno">문제 ${current+1}</div><div class="qtype">${labelType(q.type)}</div></div>
+    <div class="area">${q.area}</div>
+    <h2 class="question">${q.q}</h2>
+    <div id="answerArea"></div>
+    <div id="feedback" class="feedback"></div>
+  </section>`;
+  const area = document.getElementById('answerArea');
+  if(q.type==='ox') renderOX(q, area);
+  if(q.type==='choice') renderChoice(q, area);
+  if(q.type==='short') renderShort(q, area);
+  if(q.type==='photo') renderPhoto(q, area);
+  if(q.type==='match') renderMatch(q, area);
+  showFeedback();
+  setTimeout(drawLines, 30);
+  updateStats();
+}
+function renderOX(q, area){
+  const val = answers[current];
+  area.innerHTML = `<div class="oxgrid">
+    <button type="button" class="oxbtn ${val===true?'selected':''}" data-ox="true">O<span>맞다</span></button>
+    <button type="button" class="oxbtn ${val===false?'selected':''}" data-ox="false">X<span>아니다</span></button>
+  </div>`;
+  area.querySelectorAll('.oxbtn').forEach(btn=>btn.onclick=()=>{answers[current]=btn.dataset.ox==='true'; checked[current]=false; correct[current]=false; renderQuestion();});
+}
+function renderChoice(q, area){
+  const val = answers[current];
+  area.innerHTML = `<div class="options">${q.options.map((o,i)=>`<button type="button" class="option ${val===i?'selected':''}" data-index="${i}"><span class="mark">${i+1}</span><span>${o}</span></button>`).join('')}</div>`;
+  area.querySelectorAll('.option').forEach(btn=>btn.onclick=()=>{answers[current]=Number(btn.dataset.index); checked[current]=false; correct[current]=false; renderQuestion();});
+}
+function renderShort(q, area){
+  area.innerHTML = `<input class="answerInput" id="shortInput" type="text" inputmode="text" autocomplete="off" placeholder="정답을 입력하세요" value="${answers[current]||''}">`;
+  const input = document.getElementById('shortInput');
+  input.addEventListener('input',()=>{answers[current]=input.value; checked[current]=false; correct[current]=false; updateStats(); showFeedback();});
+}
+function renderPhoto(q, area){
+  area.innerHTML = `<div class="photoCard"><div class="photoTop"><span>사진형 전시 카드</span><span>${q.area}</span></div><div class="photoFrame">${PHOTO[q.photo]}</div></div>
+  <input class="answerInput" id="photoInput" type="text" inputmode="text" autocomplete="off" placeholder="전시물 이름을 입력하세요" value="${answers[current]||''}">`;
+  const input = document.getElementById('photoInput');
+  input.addEventListener('input',()=>{answers[current]=input.value; checked[current]=false; correct[current]=false; updateStats(); showFeedback();});
+}
+function renderMatch(q, area){
+  const ans = answers[current] || {};
+  area.innerHTML = `<p class="subtext">왼쪽 항목을 누른 뒤 오른쪽 설명을 눌러 연결하세요. 이미 연결된 항목도 다시 선택하면 바꿀 수 있습니다.</p>
+    <div class="matchWrap" id="matchWrap">
+      <svg class="matchSvg" id="matchSvg"></svg>
+      <div class="matchCol leftCol">${q.left.map((t,i)=>`<button type="button" class="matchBtn left ${activeLeft===i?'active':''} ${ans[i]!==undefined?'connected':''}" data-left="${i}">${t}</button>`).join('')}</div>
+      <div class="matchCol rightCol">${q.right.map((t,i)=>`<button type="button" class="matchBtn right ${Object.values(ans).map(Number).includes(i)?'connected':''}" data-right="${i}">${t}</button>`).join('')}</div>
+    </div>
+    <p class="miniNote">연결한 선은 파란색으로 표시됩니다.</p>`;
+  area.querySelectorAll('[data-left]').forEach(btn=>btn.onclick=()=>{activeLeft=Number(btn.dataset.left); renderQuestion();});
+  area.querySelectorAll('[data-right]').forEach(btn=>btn.onclick=()=>{
+    if(activeLeft===null) return;
+    const obj = {...(answers[current]||{})};
+    obj[activeLeft] = Number(btn.dataset.right);
+    answers[current]=obj; activeLeft=null; checked[current]=false; correct[current]=false; renderQuestion();
+  });
+}
+function drawLines(){
+  const q = questions[current];
+  if(!q || q.type!=='match') return;
+  const wrap = document.getElementById('matchWrap');
+  const svg = document.getElementById('matchSvg');
+  if(!wrap || !svg) return;
+  const box = wrap.getBoundingClientRect();
+  svg.setAttribute('width', box.width); svg.setAttribute('height', box.height); svg.innerHTML='';
+  const ans = answers[current] || {};
+  Object.keys(ans).forEach(li=>{
+    const left = wrap.querySelector(`[data-left="${li}"]`);
+    const right = wrap.querySelector(`[data-right="${ans[li]}"]`);
+    if(!left || !right) return;
+    const a=left.getBoundingClientRect(), b=right.getBoundingClientRect();
+    const x1=a.right-box.left, y1=a.top-box.top+a.height/2, x2=b.left-box.left, y2=b.top-box.top+b.height/2;
+    const mid=(x1+x2)/2;
+    const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+    path.setAttribute('d',`M${x1},${y1} C${mid},${y1} ${mid},${y2} ${x2},${y2}`);
+    path.setAttribute('fill','none'); path.setAttribute('stroke','#2563eb'); path.setAttribute('stroke-width','4'); path.setAttribute('stroke-linecap','round'); path.setAttribute('opacity','.9');
+    svg.appendChild(path);
+  });
+}
+window.addEventListener('resize',()=>setTimeout(drawLines,50));
+function isAnswered(q){
+  const a = answers[current];
+  if(q.type==='ox') return typeof a==='boolean';
+  if(q.type==='choice') return typeof a==='number';
+  if(q.type==='short' || q.type==='photo') return norm(a).length>0;
+  if(q.type==='match') return a && Object.keys(a).length===q.left.length;
+  return false;
+}
+function checkAnswer(){
+  const q = questions[current];
+  if(!isAnswered(q)){ alert('답을 먼저 입력하거나 선택해 주세요.'); return; }
+  let ok=false;
+  const a=answers[current];
+  if(q.type==='ox') ok = a===q.answer;
+  if(q.type==='choice') ok = a===q.answer;
+  if(q.type==='short' || q.type==='photo') ok = q.answers.map(norm).includes(norm(a));
+  if(q.type==='match') ok = Object.keys(q.pairs).every(k=>Number(a[k])===q.pairs[k]);
+  checked[current]=true; correct[current]=ok;
+  showFeedback(); updateStats();
+}
+function showFeedback(){
+  const fb = document.getElementById('feedback');
+  if(!fb) return;
+  fb.className = 'feedback'; fb.textContent='';
+  if(!checked[current]) return;
+  if(correct[current]){fb.classList.add('good'); fb.textContent='정답입니다. 누적점수에 반영되었습니다.';}
+  else{fb.classList.add('bad'); fb.textContent='오답입니다. 이전문제로 돌아가 다시 풀 수 있습니다.';}
+}
+function goMain(){
+  if(current<0){ start(); return; }
+  if(current>=questions.length){ current=-1; renderIntro(); return; }
+  if(!checked[current]){ checkAnswer(); return; }
+  if(current===questions.length-1){ renderResult(); return; }
+  current++; renderQuestion();
+}
+function prev(){ if(current>0 && current<questions.length){ current--; renderQuestion(); } }
+function userAnswerText(q, a){
+  if(a==null) return '미응답';
+  if(q.type==='ox') return a ? 'O' : 'X';
+  if(q.type==='choice') return q.options[a] || '미응답';
+  if(q.type==='short' || q.type==='photo') return a || '미응답';
+  if(q.type==='match') return q.left.map((l,i)=>`${l} → ${q.right[a[i]]||'미연결'}`).join(' / ');
+  return String(a);
+}
+function correctText(q){
+  if(q.type==='ox') return q.answer ? 'O' : 'X';
+  if(q.type==='choice') return q.options[q.answer];
+  if(q.type==='short' || q.type==='photo') return q.display;
+  if(q.type==='match') return q.left.map((l,i)=>`${l} → ${q.right[q.pairs[i]]}`).join(' / ');
+  return '';
+}
+function renderResult(){
+  current = questions.length;
+  const r = compute();
+  const pct = r.score;
+  screen.innerHTML = `<section class="card resultHero">
+    <div class="scoreCircle" style="--pct:${pct}"><strong>${r.score}점</strong></div>
+    <h2>퀴즈 완료</h2>
+    <p>정답 ${r.correct}개 / ${questions.length}개</p>
+  </section>
+  <section class="card">
+    <div class="qhead"><div class="qno">정답 확인</div><div class="qtype">복습용</div></div>
+    <div class="review">${questions.map((q,i)=>`<div class="reviewItem"><b>${i+1}. ${q.q}</b><div class="${correct[i]?'ok':'no'}">${correct[i]?'정답':'오답'}</div><div style="font-size:13px;line-height:1.5;color:#475569;margin-top:4px">내 답: ${userAnswerText(q,answers[i])}<br>정답: ${correctText(q)}</div></div>`).join('')}</div>
+    <p class="source">전시 내용 참고: 국립중앙과학관 공식 누리집 전시 안내(과학기술관, 미래기술관, 자연사관, 인류관, 한국과학기술사관).</p>
+  </section>`;
+  updateStats();
+}
+
+mainBtn.addEventListener('click', goMain);
+prevBtn.addEventListener('click', prev);
+resetBtn.addEventListener('click', () => { if(confirm('처음부터 다시 풀까요?')) reset(); });
+renderIntro();
+</script>
+</body>
+</html>
